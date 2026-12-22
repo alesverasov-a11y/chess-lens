@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../app/theme.dart';
 import '../core/advice.dart';
@@ -11,7 +12,9 @@ import '../core/move_classifier.dart';
 import '../core/move_sound.dart';
 import '../core/notation.dart';
 import '../data/sound_player.dart';
+import '../data/training_controller.dart';
 import '../engine/shared_engine.dart';
+import 'widgets/board_scheme.dart';
 import 'widgets/category_badge.dart';
 import 'widgets/eval_bar.dart';
 import 'widgets/eval_graph.dart';
@@ -28,28 +31,6 @@ typedef PositionEvaluator = Future<PositionEval> Function(Position position);
 Future<PositionEval> _engineEvaluator(Position position) => SharedEngine.run(
   (engine) => evaluatePosition(position, engine, movetimeMs: exploreMovetimeMs),
 );
-
-ChessboardColorScheme _boardScheme(Color highlight) =>
-    ChessboardColorScheme.brown.copyWith(
-      lightSquare: AppColors.boardLight,
-      darkSquare: AppColors.boardDark,
-      background: const SolidColorChessboardBackground(
-        lightSquare: AppColors.boardLight,
-        darkSquare: AppColors.boardDark,
-      ),
-      whiteCoordBackground: const SolidColorChessboardBackground(
-        lightSquare: AppColors.boardLight,
-        darkSquare: AppColors.boardDark,
-        coordinates: true,
-      ),
-      blackCoordBackground: const SolidColorChessboardBackground(
-        lightSquare: AppColors.boardLight,
-        darkSquare: AppColors.boardDark,
-        coordinates: true,
-        orientation: Side.black,
-      ),
-      lastMove: HighlightDetails(solidColor: highlight.withValues(alpha: 0.5)),
-    );
 
 Square _destination(Move move, Position before) {
   if (move is NormalMove) {
@@ -150,6 +131,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     _player = widget.player;
     _orientation = widget.player;
     _advice = buildAdvice(_a, _player);
+    context.read<Training?>()?.addGame(_a, _player);
     _board = ChessboardController(game: _gameData(_view()));
     SoundPlayer.init().then((_) {
       if (mounted) setState(() {});
@@ -295,6 +277,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _orientation = side;
       _advice = buildAdvice(_a, side);
     });
+    context.read<Training?>()?.addGame(_a, side);
   }
 
   int? _plyOf(int moveNumber, Side side) {
@@ -469,7 +452,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 shapes: shapes,
                 annotations: annotations,
                 settings: ChessboardSettings(
-                  colorScheme: _boardScheme(
+                  colorScheme: boardScheme(
                     category == null ? AppColors.accent : categoryColors[category]!,
                   ),
                   enableCoordinates: true,

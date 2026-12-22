@@ -8,9 +8,10 @@ import '../data/share_receiver.dart';
 import 'analysis_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.receiveShares = true});
+  const HomeScreen({super.key, this.receiveShares = true, this.onShared});
 
   final bool receiveShares;
+  final VoidCallback? onShared;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -28,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _shares = ShareReceiver((text) {
         if (!mounted) return;
         Navigator.of(context).popUntil((route) => route.isFirst);
+        widget.onShared?.call();
         setState(() {
           _controller.text = text;
           _error = null;

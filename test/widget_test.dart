@@ -1,9 +1,12 @@
+import 'package:chess_lens/data/training_controller.dart';
 import 'package:chess_lens/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('главный экран: ошибка при пустом PGN', (tester) async {
-    await tester.pumpWidget(const ChessLensApp(receiveShares: false));
+    await tester.pumpWidget(
+      ChessLensApp(receiveShares: false, training: Training(persist: false, bankLoader: () async => const [])),
+    );
     expect(find.text('Chess Lens'), findsOneWidget);
     await tester.tap(find.text('Анализ'));
     await tester.pump();

@@ -29,6 +29,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/openings/openings.tsv
+    - assets/puzzles/puzzles.tsv
     - assets/sounds/
     - path: assets/nnue/nn-1a298aa575a0.nnue
       flavors:
