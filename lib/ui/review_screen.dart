@@ -327,6 +327,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           child: Column(
             children: [
               if (!_expanded) ...[
+                _engineLine(view),
                 _playerStrip(_orientation.opposite),
                 _boardRow(view),
                 _playerStrip(_orientation),
@@ -356,6 +357,46 @@ class _ReviewScreenState extends State<ReviewScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _engineLine(_View view) {
+    final pos = view.position;
+    final eval = view.evalNow;
+    final String line;
+    if (pos.isCheckmate) {
+      line = 'Мат';
+    } else if (pos.isGameOver) {
+      line = 'Ничья';
+    } else if (eval == null) {
+      line = 'Движок считает…';
+    } else {
+      final uci = eval.pv.isNotEmpty ? eval.pv : [?eval.bestMove];
+      line = formatLine(pos, lineToSan(pos, uci, maxPlies: bestLinePlies));
+    }
+    return Container(
+      margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        children: [
+          const Icon(Icons.memory, size: 16, color: AppColors.textMuted),
+          const SizedBox(width: 8),
+          if (eval != null && !pos.isGameOver) ...[
+            Text(formatScore(eval.score), style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Text(
+              line,
+              key: const ValueKey('engine-line'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -50,6 +50,13 @@ void main() {
       expect(classifyMove(c), MoveCategory.excellent);
     });
 
+    test('не блестящий, если оценка ухудшилась', () {
+      const nearBest = MoveContext(loss: 1.5, isSacrifice: true, winBefore: 60, winAfter: 58.5);
+      expect(classifyMove(nearBest), MoveCategory.excellent);
+      const bestButWorse = MoveContext(loss: 3, isBest: true, isSacrifice: true, winBefore: 60, winAfter: 57);
+      expect(classifyMove(bestButWorse), MoveCategory.best);
+    });
+
     test('жертва с большой потерей — просто зевок', () {
       const c = MoveContext(loss: 40, isSacrifice: true, winBefore: 60, winAfter: 20);
       expect(classifyMove(c), MoveCategory.blunder);

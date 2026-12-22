@@ -66,6 +66,22 @@ void main() {
     expect(find.textContaining('2. g4  зевок'), findsOneWidget);
   });
 
+  testWidgets('линия движка над доской', (tester) async {
+    await _pump(tester);
+    String line() => tester.widget<Text>(find.byKey(const ValueKey('engine-line'))).data!;
+    expect(line(), '1. e4');
+
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.pumpAndSettle();
+    expect(line(), '2... Qh4#');
+
+    await tester.tap(find.byIcon(Icons.last_page));
+    await tester.pumpAndSettle();
+    expect(line(), 'Мат');
+  });
+
   testWidgets('список ходов прокручивается к текущему ходу', (tester) async {
     final long = loadPgn(
       '1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. Nc3 Nc6 6. Nb1 Nb8 7. Nc3 Nc6 8. Nb1 Nb8 '

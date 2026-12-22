@@ -27,6 +27,7 @@ const double greatMinGap = 10;
 const double greatMaxWinBefore = 80;
 const double brilliantMaxWinBefore = 90;
 const double brilliantMinWinAfter = 45;
+const double brilliantMaxLoss = 1;
 const double missMinOpportunity = 10;
 
 class MoveContext {
@@ -88,8 +89,8 @@ MoveCategory classifyMove(MoveContext c) {
   if (c.isForced) return MoveCategory.forced;
   if (c.isBook) return MoveCategory.book;
   final base = classifyByLoss(c.loss, isBest: c.isBest);
-  final nearBest = base == MoveCategory.best || base == MoveCategory.excellent;
-  if (nearBest &&
+  if (c.isBest &&
+      c.loss < brilliantMaxLoss &&
       c.isSacrifice &&
       c.winBefore <= brilliantMaxWinBefore &&
       c.winAfter >= brilliantMinWinAfter) {
