@@ -2,10 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../app/theme.dart';
 import '../core/pgn_loader.dart';
+import '../core/saved_game.dart';
+import '../data/game_history.dart';
 import '../data/share_receiver.dart';
 import 'analysis_screen.dart';
+import 'review_screen.dart';
+import 'widgets/history_list.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.receiveShares = true, this.onShared});
@@ -72,33 +78,62 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _open(GameMeta meta) async {
+    final history = context.read<GameHistory>();
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final analysis = await history.open(meta.id);
+      await navigator.push(
+        MaterialPageRoute<void>(builder: (_) => ReviewScreen(analysis: analysis, player: meta.side)),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Не удалось открыть разбор: $e')));
+    }
+  }
+
+  Future<bool> _confirmDelete(GameMeta meta) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Удалить разбор?'),
+        content: Text('${meta.white} — ${meta.black}'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Отмена')),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Удалить')),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final history = context.watch<GameHistory>();
     return Scaffold(
       appBar: AppBar(title: const Text('Chess Lens')),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  expands: true,
-                  maxLines: null,
-                  textAlignVertical: TextAlignVertical.top,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
-                  decoration: InputDecoration(
-                    hintText: 'Вставьте PGN партии',
-                    errorText: _error,
-                    errorMaxLines: 3,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: TextField(
+                controller: _controller,
+                minLines: 3,
+                maxLines: 5,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: 'Вставьте PGN партии',
+                  errorText: _error,
+                  errorMaxLines: 3,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                 ),
               ),
-              const SizedBox(height: 12),
-              Row(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
@@ -126,8 +161,50 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Text(
+                history.games.isEmpty ? 'История' : 'История · ${history.games.length}',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+            ),
+            Expanded(
+              child: !history.ready
+                  ? const Center(child: CircularProgressIndicator())
+                  : history.games.isEmpty
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          'Здесь появятся разобранные партии',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.textMuted),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      itemCount: history.games.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.surface),
+                      itemBuilder: (context, i) {
+                        final meta = history.games[i];
+                        return Dismissible(
+                          key: ValueKey(meta.id),
+                          direction: DismissDirection.endToStart,
+                          confirmDismiss: (_) => _confirmDelete(meta),
+                          onDismissed: (_) => history.delete(meta.id),
+                          background: Container(
+                            color: const Color(0xFFD9534F),
+                            alignment: Alignment.centerRight,
+                            padding: const EdgeInsets.only(right: 24),
+                            child: const Icon(Icons.delete_outline, color: Colors.white),
+                          ),
+                          child: HistoryRow(game: meta, onTap: () => _open(meta)),
+                        );
+                      },
+                    ),
+            ),
+          ],
         ),
       ),
     );

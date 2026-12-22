@@ -1,5 +1,6 @@
 import 'package:chess_lens/app/theme.dart';
 import 'package:chess_lens/core/puzzle.dart';
+import 'package:chess_lens/data/game_history.dart';
 import 'package:chess_lens/data/training_controller.dart';
 import 'package:chess_lens/main.dart';
 import 'package:chess_lens/ui/puzzle_screen.dart';
@@ -106,7 +107,7 @@ void main() {
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     final t = await tester.runAsync(() => _training([one, two]));
-    await tester.pumpWidget(ChessLensApp(receiveShares: false, training: t));
+    await tester.pumpWidget(ChessLensApp(receiveShares: false, training: t, history: GameHistory(store: MemoryGameStore())));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Задачи').last);
     await tester.pumpAndSettle();

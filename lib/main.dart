@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'app/theme.dart';
+import 'data/game_history.dart';
 import 'data/training_controller.dart';
 import 'ui/root_screen.dart';
 
@@ -10,15 +11,19 @@ void main() {
 }
 
 class ChessLensApp extends StatelessWidget {
-  const ChessLensApp({super.key, this.receiveShares = true, this.training});
+  const ChessLensApp({super.key, this.receiveShares = true, this.training, this.history});
 
   final bool receiveShares;
   final Training? training;
+  final GameHistory? history;
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<Training>(
-      create: (_) => (training ?? Training())..load(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<Training>(create: (_) => (training ?? Training())..load()),
+        ChangeNotifierProvider<GameHistory>(create: (_) => (history ?? GameHistory())..load()),
+      ],
       child: MaterialApp(
         title: 'Chess Lens',
         debugShowCheckedModeBanner: false,

@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:dartchess/dartchess.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../app/edition.dart';
 import '../app/theme.dart';
 import '../core/game_analyzer.dart';
 import '../core/pgn_loader.dart';
 import '../data/background_analysis.dart';
+import '../data/game_history.dart';
 import '../data/opening_book_loader.dart';
 import '../engine/stockfish_engine.dart';
 import '../engine/shared_engine.dart';
@@ -84,11 +87,22 @@ class _AnalysisScreenState extends State<AnalysisScreen> with WidgetsBindingObse
       watch.stop();
       final seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(1);
       if (!mounted) return;
+      final history = context.read<GameHistory?>();
+      var side = Side.white;
+      if (history != null) {
+        try {
+          side = await history.save(analysis);
+        } on Object {
+          side = Side.white;
+        }
+      }
+      if (!mounted) return;
       unawaited(
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
             builder: (_) => ReviewScreen(
               analysis: analysis,
+              player: side,
               footer: 'Анализ: $seconds с, ${analysis.evals.length} позиций, глубина ${engineProfile.depth} · $engineId',
             ),
           ),
