@@ -28,6 +28,6 @@ flutter build apk --release --flavor slim --split-per-abi
 - Stockfish — GPL-3.0, через пакет `multistockfish`.
 - Доска и фигуры `cburnett` — пакет `chessground` (GPL-3.0); набор фигур Colin M.L. Burnett, GPLv2+.
 - Дебютная база — lichess-org/chess-openings, CC0.
-- Задачи — открытая база задач Lichess (database.lichess.org), CC0; выборка делается 	ool/build_puzzles.dart.
+- Задачи — открытая база задач Lichess (database.lichess.org), CC0; выборка делается `tool/build_puzzles.dart`.
 - Звуки ходов — Kenney «Impact Sounds», CC0.
 - Нейросеть `nn-1a298aa575a0.nnue` не хранится в репозитории, скачивается `tool/fetch_nnue.ps1` из проекта Stockfish.

@@ -178,7 +178,13 @@ class GameMeta {
   final DateTime savedAt;
   final bool compressed;
 
-  GameOutcome get outcome => outcomeFor(result, side);
+  Side sideFor(String? username) {
+    final name = username?.trim().toLowerCase() ?? '';
+    if (name.isNotEmpty && black.trim().toLowerCase() == name) return Side.black;
+    return Side.white;
+  }
+
+  GameOutcome outcomeOf(String? username) => outcomeFor(result, sideFor(username));
 
   TimeClass get timeClass => timeClassOf(timeControl);
 

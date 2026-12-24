@@ -35,14 +35,17 @@ String formatGameDate(GameMeta g) {
 }
 
 class HistoryRow extends StatelessWidget {
-  const HistoryRow({super.key, required this.game, required this.onTap});
+  const HistoryRow({super.key, required this.game, required this.onTap, this.username});
 
   final GameMeta game;
   final VoidCallback onTap;
+  final String? username;
+
+  Side get _side => game.sideFor(username);
 
   @override
   Widget build(BuildContext context) {
-    final (symbol, color) = outcomeBadges[game.outcome]!;
+    final (symbol, color) = outcomeBadges[game.outcomeOf(username)]!;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -65,9 +68,9 @@ class HistoryRow extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                _accuracy(game.whiteAccuracy, game.side == Side.white),
+                _accuracy(game.whiteAccuracy, _side == Side.white),
                 const SizedBox(height: 4),
-                _accuracy(game.blackAccuracy, game.side == Side.black),
+                _accuracy(game.blackAccuracy, _side == Side.black),
               ],
             ),
             const SizedBox(width: 12),
@@ -117,7 +120,7 @@ class HistoryRow extends StatelessWidget {
           name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontWeight: game.side == side ? FontWeight.w700 : FontWeight.w400),
+          style: TextStyle(fontWeight: _side == side ? FontWeight.w700 : FontWeight.w400),
         ),
       ),
       if (elo != null) Text(' ($elo)', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),

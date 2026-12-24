@@ -11,6 +11,7 @@ import '../core/pgn_loader.dart';
 import '../data/background_analysis.dart';
 import '../data/game_history.dart';
 import '../data/opening_book_loader.dart';
+import '../data/settings.dart';
 import '../engine/stockfish_engine.dart';
 import '../engine/shared_engine.dart';
 import 'review_screen.dart';
@@ -88,12 +89,12 @@ class _AnalysisScreenState extends State<AnalysisScreen> with WidgetsBindingObse
       final seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(1);
       if (!mounted) return;
       final history = context.read<GameHistory?>();
-      var side = Side.white;
+      final side = widget.game.sideOf(context.read<Settings?>()?.username) ?? Side.white;
       if (history != null) {
         try {
-          side = await history.save(analysis);
+          await history.save(analysis, side: side);
         } on Object {
-          side = Side.white;
+          debugPrint('history save failed');
         }
       }
       if (!mounted) return;

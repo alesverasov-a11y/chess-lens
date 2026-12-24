@@ -2,9 +2,9 @@ import 'package:chess_lens/app/theme.dart';
 import 'package:chess_lens/core/game_analyzer.dart';
 import 'package:chess_lens/core/pgn_loader.dart';
 import 'package:chess_lens/core/saved_game.dart';
-import 'package:chess_lens/core/training.dart';
 import 'package:chess_lens/core/win_probability.dart';
 import 'package:chess_lens/data/game_history.dart';
+import 'package:chess_lens/data/settings.dart';
 import 'package:chess_lens/data/training_controller.dart';
 import 'package:chess_lens/main.dart';
 import 'package:chess_lens/ui/review_screen.dart';
@@ -14,10 +14,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _pgn = '''
-[Event "Live Chess"]
+[Event "Live \\"Chess\\""]
 [Date "2026.12.20"]
 [White "Alice"]
-[Black "Bob \\"B\\""]
+[Black "Bob"]
 [Result "0-1"]
 [WhiteElo "1200"]
 [BlackElo "1250"]
@@ -87,7 +87,13 @@ void main() {
       expect(m.white, 'Alice');
       expect(m.blackElo, '1250');
       expect(m.moves, 2);
-      expect(m.outcome, GameOutcome.win);
+      expect(m.sideFor('BOB '), Side.black);
+      expect(m.sideFor('alice'), Side.white);
+      expect(m.sideFor('someone'), Side.white);
+      expect(m.sideFor(null), Side.white);
+      expect(m.outcomeOf('bob'), GameOutcome.win);
+      expect(m.outcomeOf('Alice'), GameOutcome.loss);
+      expect(m.outcomeOf('nobody'), GameOutcome.loss);
       expect(m.timeClass, TimeClass.blitz);
       expect(formatGameDate(m), '20.12.2026');
       final back = GameMeta.fromJson(m.toJson());
@@ -101,8 +107,7 @@ void main() {
       final store = MemoryGameStore();
       final h = _history(store);
       expect(await h.save(_analysis()), Side.white);
-      await h.setSide(gameId(_analysis()), Side.black);
-      expect(await h.save(_analysis()), Side.black);
+      expect(await h.save(_analysis(), side: Side.black), Side.black);
       expect(h.games, hasLength(1));
       final opened = await h.open(h.games.single.id);
       expect(opened.moves, hasLength(4));
@@ -144,6 +149,7 @@ void main() {
         receiveShares: false,
         history: h,
         training: Training(persist: false, bankLoader: () async => const []),
+        settings: Settings(persist: false, username: 'bob'),
       ),
     );
     await tester.pumpAndSettle();
@@ -153,6 +159,13 @@ void main() {
     expect(find.text('+'), findsOneWidget);
     expect(find.text('2 ход.'), findsOneWidget);
     expect(find.byIcon(Icons.bolt), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('username-field')), 'stranger');
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(find.text('−'), findsOneWidget);
 
     await tester.runAsync(() async {
       await tester.tap(find.text('Alice'));

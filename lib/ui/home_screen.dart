@@ -8,9 +8,11 @@ import '../app/theme.dart';
 import '../core/pgn_loader.dart';
 import '../core/saved_game.dart';
 import '../data/game_history.dart';
+import '../data/settings.dart';
 import '../data/share_receiver.dart';
 import 'analysis_screen.dart';
 import 'review_screen.dart';
+import 'settings_screen.dart';
 import 'widgets/history_list.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -80,12 +82,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _open(GameMeta meta) async {
     final history = context.read<GameHistory>();
+    final username = context.read<Settings>().username;
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final analysis = await history.open(meta.id);
       await navigator.push(
-        MaterialPageRoute<void>(builder: (_) => ReviewScreen(analysis: analysis, player: meta.side)),
+        MaterialPageRoute<void>(builder: (_) => ReviewScreen(analysis: analysis, player: meta.sideFor(username))),
       );
     } on Object catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Не удалось открыть разбор: $e')));
@@ -110,8 +113,20 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final history = context.watch<GameHistory>();
+    final username = context.watch<Settings>().username;
     return Scaffold(
-      appBar: AppBar(title: const Text('Chess Lens')),
+      appBar: AppBar(
+        title: const Text('Chess Lens'),
+        actions: [
+          IconButton(
+            tooltip: 'Настройки',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             padding: const EdgeInsets.only(right: 24),
                             child: const Icon(Icons.delete_outline, color: Colors.white),
                           ),
-                          child: HistoryRow(game: meta, onTap: () => _open(meta)),
+                          child: HistoryRow(game: meta, username: username, onTap: () => _open(meta)),
                         );
                       },
                     ),

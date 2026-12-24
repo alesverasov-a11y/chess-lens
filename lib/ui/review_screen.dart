@@ -11,8 +11,6 @@ import '../core/game_analyzer.dart';
 import '../core/move_classifier.dart';
 import '../core/move_sound.dart';
 import '../core/notation.dart';
-import '../core/training.dart' show gameId;
-import '../data/game_history.dart';
 import '../data/sound_player.dart';
 import '../data/training_controller.dart';
 import '../engine/shared_engine.dart';
@@ -281,7 +279,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _advice = buildAdvice(_a, side);
     });
     context.read<Training?>()?.addGame(_a, side);
-    context.read<GameHistory?>()?.setSide(gameId(_a), side);
   }
 
   int? _plyOf(int moveNumber, Side side) {

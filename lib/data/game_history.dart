@@ -133,7 +133,7 @@ class GameHistory extends ChangeNotifier {
   Future<Side> save(GameAnalysis analysis, {Side? side, DateTime? now}) async {
     await load();
     final id = gameId(analysis);
-    final chosen = side ?? find(id)?.side ?? Side.white;
+    final chosen = side ?? Side.white;
     final meta = GameMeta.of(analysis, id: id, side: chosen, savedAt: now ?? DateTime.now());
     await _store.put(StoredGame(meta, body: encodeAnalysis(analysis)));
     games = _sorted([...games.where((g) => g.id != id), meta]);
@@ -155,17 +155,6 @@ class GameHistory extends ChangeNotifier {
       packedIds[meta.id] = packed;
     }
     games = [for (final g in games) packedIds[g.id] ?? g];
-  }
-
-  Future<void> setSide(String id, Side side) async {
-    final meta = find(id);
-    if (meta == null || meta.side == side) return;
-    final stored = await _store.get(id);
-    if (stored == null) return;
-    final updated = meta.copyWith(side: side);
-    await _store.put(StoredGame(updated, body: stored.body, packed: stored.packed));
-    games = [for (final g in games) g.id == id ? updated : g];
-    notifyListeners();
   }
 
   Future<void> delete(String id) async {
